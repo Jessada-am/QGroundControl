@@ -13,6 +13,7 @@ class VehicleGPSFactGroup : public FactGroup
     Q_PROPERTY(Fact *courseOverGround       READ courseOverGround       CONSTANT)
     Q_PROPERTY(Fact *yaw                    READ yaw                    CONSTANT)
     Q_PROPERTY(Fact *count                  READ count                  CONSTANT)
+    Q_PROPERTY(Fact *gnssType               READ gnssType               CONSTANT)
     Q_PROPERTY(Fact *lock                   READ lock                   CONSTANT)
     Q_PROPERTY(Fact* systemErrors           READ systemErrors           CONSTANT)
     Q_PROPERTY(Fact* spoofingState          READ spoofingState          CONSTANT)
@@ -34,6 +35,7 @@ public:
     Fact *courseOverGround() { return &_courseOverGroundFact; }
     Fact *yaw() { return &_yawFact; }
     Fact *count() { return &_countFact; }
+    Fact *gnssType() { return &_gnssTypeFact; }
     Fact *lock() { return &_lockFact; }
     Fact *systemErrors() { return &_systemErrorsFact; }
     Fact *spoofingState() { return &_spoofingStateFact; }
@@ -52,6 +54,7 @@ signals:
 
 protected:
     void _handleGpsRawInt(const mavlink_message_t &message);
+    void _handleGpsStatus(const mavlink_message_t &message);
     void _handleHighLatency(const mavlink_message_t &message);
     void _handleHighLatency2(const mavlink_message_t &message);
     void _handleGnssIntegrity(const mavlink_message_t& message);
@@ -64,6 +67,7 @@ protected:
     Fact _courseOverGroundFact = Fact(0, QStringLiteral("courseOverGround"), FactMetaData::valueTypeDouble);
     Fact _yawFact = Fact(0, QStringLiteral("yaw"), FactMetaData::valueTypeDouble);
     Fact _countFact = Fact(0, QStringLiteral("count"), FactMetaData::valueTypeInt32);
+    Fact _gnssTypeFact = Fact(0, QStringLiteral("gnssType"), FactMetaData::valueTypeString);
     Fact _lockFact = Fact(0, QStringLiteral("lock"), FactMetaData::valueTypeInt32);
     Fact _systemErrorsFact = Fact(0, QStringLiteral("systemErrors"), FactMetaData::valueTypeUint32);
     Fact _spoofingStateFact = Fact(0, QStringLiteral("spoofingState"), FactMetaData::valueTypeUint8);

@@ -93,6 +93,12 @@ ToolIndicatorPage {
                 }
 
                 LabelledLabel {
+                    label:      qsTr("GNSS Systems")
+                    labelText:  activeVehicle ? activeVehicle.gps.gnssType.valueString : na
+                    visible:    activeVehicle && activeVehicle.gps.gnssType.valueString !== "–"
+                }
+
+                LabelledLabel {
                     label:      qsTr("GPS Lock")
                     labelText:  activeVehicle ? activeVehicle.gps.lock.enumStringValue : na
                 }

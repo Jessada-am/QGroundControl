@@ -60,6 +60,11 @@
     "type":             "uint32"
 },
 {
+    "name":             "gnssType",
+    "shortDesc": "GNSS Systems",
+    "type":             "string"
+},
+{
     "name":             "systemErrors",
     "shortDesc": "General System Errors",
     "type":             "uint32"

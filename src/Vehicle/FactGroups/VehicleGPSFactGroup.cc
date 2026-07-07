@@ -4,6 +4,8 @@
 #include "QGCLoggingCategory.h"
 #include "development/mavlink_msg_gnss_integrity.h"
 
+#include <QtCore/QSet>
+#include <QtCore/QStringList>
 #include <QtPositioning/QGeoCoordinate>
 
 VehicleGPSFactGroup::VehicleGPSFactGroup(QObject *parent)
@@ -18,6 +20,7 @@ VehicleGPSFactGroup::VehicleGPSFactGroup(QObject *parent)
     _addFact(&_yawFact);
     _addFact(&_lockFact);
     _addFact(&_countFact);
+    _addFact(&_gnssTypeFact);
     _addFact(&_systemErrorsFact);
     _addFact(&_spoofingStateFact);
     _addFact(&_jammingStateFact);
@@ -51,6 +54,9 @@ void VehicleGPSFactGroup::handleMessage(Vehicle *vehicle, const mavlink_message_
     case MAVLINK_MSG_ID_GPS_RAW_INT:
         _handleGpsRawInt(message);
         break;
+    case MAVLINK_MSG_ID_GPS_STATUS:
+        _handleGpsStatus(message);
+        break;
     case MAVLINK_MSG_ID_HIGH_LATENCY:
         _handleHighLatency(message);
         break;
@@ -81,6 +87,36 @@ void VehicleGPSFactGroup::_handleGpsRawInt(const mavlink_message_t &message)
     lock()->setRawValue(gpsRawInt.fix_type);
 
     _setTelemetryAvailable(true);
+}
+
+void VehicleGPSFactGroup::_handleGpsStatus(const mavlink_message_t &message)
+{
+    mavlink_gps_status_t gpsStatus{};
+    mavlink_msg_gps_status_decode(&message, &gpsStatus);
+
+    // Determine which GNSS constellations are visible from satellite PRN ranges.
+    // PRN encoding follows u-blox/NMEA convention commonly used in MAVLink:
+    //   1–32:    GPS
+    //   33–64:   SBAS
+    //   65–96:   GLONASS (slot + 64)
+    //   120–158: SBAS (GEO satellites)
+    //   193–202: QZSS
+    //   211–246: Galileo
+    QSet<QString> constellations;
+    const int visible = qMin(static_cast<int>(gpsStatus.satellites_visible), 20);
+    for (int i = 0; i < visible; ++i) {
+        const uint8_t prn = gpsStatus.satellite_prn[i];
+        if (prn >= 1   && prn <= 32)  constellations.insert(QStringLiteral("GPS"));
+        else if (prn >= 33  && prn <= 64)  constellations.insert(QStringLiteral("SBAS"));
+        else if (prn >= 65  && prn <= 96)  constellations.insert(QStringLiteral("GLONASS"));
+        else if (prn >= 120 && prn <= 158) constellations.insert(QStringLiteral("SBAS"));
+        else if (prn >= 193 && prn <= 202) constellations.insert(QStringLiteral("QZSS"));
+        else if (prn >= 211 && prn <= 246) constellations.insert(QStringLiteral("Galileo"));
+    }
+
+    QStringList list(constellations.begin(), constellations.end());
+    list.sort();
+    gnssType()->setRawValue(list.isEmpty() ? QStringLiteral("–") : list.join(QStringLiteral(", ")));
 }
 
 void VehicleGPSFactGroup::_handleHighLatency(const mavlink_message_t &message)

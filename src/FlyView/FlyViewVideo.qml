@@ -2,6 +2,7 @@ import QtQuick
 
 import QGroundControl
 import QGroundControl.Controls
+import QGroundControl.FlightMap
 
 Item {
     id: _root
@@ -122,6 +123,17 @@ Item {
             }
             _dragging = false
         }
+    }
+
+    QGCCompassWidget {
+        anchors.bottom:         parent.bottom
+        anchors.bottomMargin:   ScreenTools.defaultFontPixelHeight * 2
+        anchors.left:           parent.left
+        anchors.leftMargin:     ScreenTools.defaultFontPixelHeight * 2
+        size:                   ScreenTools.defaultFontPixelHeight * 10
+        vehicle:                QGroundControl.multiVehicleManager.activeVehicle
+        visible:                _root.pipState.state !== _root.pipState.pipState
+        z:                      1
     }
 
     ProximityRadarVideoView{
